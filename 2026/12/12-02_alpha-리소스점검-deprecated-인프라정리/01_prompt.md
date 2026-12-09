@@ -32,3 +32,17 @@
 
 **클로드 질문**
 - ev-alpha-ng 인스턴스 타입(현재 8GB)과 증설 예산이 있는지?
+
+**사용자**
+> 1. OOM 결과는 표시되지 않음
+> 2. MinIO 통합 좋은 제시방향이고 handoff 에 정리합시다.
+> 3. 현재 인스턴스는 t3.large 입니다.
+
+- [결정] ev-alpha-ng 메모리 대책은 MinIO 통합으로 진행. 계획은 04_handoff 에 정리.
+
+**사용자**
+> 1. (a) 버킷만 비우기, ev-webservice-ng/ci/alpha-s3 로 진행
+> 2. pgadmin 은 i-02af6eb2b8dc99408 (ev-loki-logsearch) 인스턴스에서 돌고있습니다.
+
+- [결정] MinIO 통합 후 배포 때 자기 버킷만 비움(a). 공용 MinIO compose 위치는 ev-webservice-ng `ci/alpha-s3`.
+- [결정] pgadmin 서버는 ev-loki-logsearch(i-02af6eb2b8dc99408)로 확정(사용자 AWS 조회).

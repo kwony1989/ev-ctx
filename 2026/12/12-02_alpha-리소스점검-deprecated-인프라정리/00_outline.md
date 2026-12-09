@@ -24,6 +24,16 @@
 - 남길 서비스는 옮길 곳을 정하고, 옮긴 뒤 EC2 를 중지 → 관찰 → 종료 순서로 정리한다.
 
 ## 수정되는 프로젝트
+### [수정] cm15, ev-web-app, home, partner, opening (alpha compose), ev-webservice-ng:alpha/infra-release
+- 각자 띄우던 MinIO 를 빼고 공용 MinIO 를 쓰도록 변경(endpoint `http://alpha-s3:9000`, 버킷 이름 유지).
+
+### [신규] alpha-s3 (알파 공용 MinIO compose), ev-webservice-ng:alpha/infra-release
+- `ci/alpha-s3/alpha/compose.yml`: MinIO 1개에 버킷 5개, 네트워크 `alpha-s3`.
+- `infra/alpha/README.md` 알려진 제약에 공용 MinIO 설명 추가.
+
+### [수정] ev-platform-ng (doc), ev-platform-ng:alpha/infra-release
+- `doc/alpha/00_alpha_init.md`: 서버 구성 요소와 재구성 순서에 alpha-s3 추가.
+
 ### [수정] kube-infra (doc, intra-gateway, logsearch), kube-infra:{브랜치명 미정}
 - 정리 결과를 문서(doc/)에 반영. 대상과 범위는 점검 후 확정.
 
