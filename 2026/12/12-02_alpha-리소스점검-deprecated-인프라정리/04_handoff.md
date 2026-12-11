@@ -8,10 +8,10 @@
 - [6. 주의사항](#6-주의사항-건드리면-안-되는-것-실패했던-시도)
 
 ## 1. 현재 상태 (한 줄 요약)
-MinIO 5개 → 공용 1개(`alpha-s3`) 통합을 ev-webservice-ng 에 구현하고 로컬에서 시험함(**커밋·서버 반영 전**). pgadmin 은 ev-loki-logsearch(i-02af6eb2b8dc99408)로 확정되었고, beta·prod logsearch DB 도 같은 서버라 종료하면 안 됨.
+MinIO 5개 → 공용 1개(`alpha-s3`) 통합을 ev-webservice-ng 에 구현해 `alpha/infra-release` 에 커밋·master 병합·push 함. 서버에 공용 MinIO `alpha-minio` 는 떠 있고(healthy, 버킷 5개), PR 병합·5개 프로젝트 compose 설치까지 끝남. **다섯 프로젝트 재배포는 다른 작업과 묶여 있어 각 담당자 배포를 기다리는 중**이라 옛 MinIO 5개도 아직 돎(2026-12-11). pgadmin 은 ev-loki-logsearch(i-02af6eb2b8dc99408)로 확정되었고, beta·prod logsearch DB 도 같은 서버라 종료하면 안 됨.
 
 ## 2. 미해결 질문 / 사용자 확인이 필요한 사항
-- 커밋·PR 여부와 브랜치: 두 레포 모두 지금 `alpha/infra-release` 브랜치에서 고침(커밋 안 함).
+- PR 생성·병합 시점(두 레포 `alpha/infra-release` 에 push 만 함).
 - beta·prod logsearch DB·pgadmin 을 계속 ev-loki-logsearch 에 둘지, 다른 곳(EKS, RDS)으로 옮길지.
 - 옛 ev-alpha(i-0c560ac22a56dffb6) 정리 시점(webhook-receiver 를 먼저 끄거나 옮겨야 함).
 
@@ -33,15 +33,17 @@ MinIO 5개 → 공용 1개(`alpha-s3`) 통합을 ev-webservice-ng 에 구현하�
 - 공용 MinIO: `alpha-minio`, 네트워크 `alpha-s3`, named volume, `restart: unless-stopped`, 512m, 호스트 포트 없음.
 
 남은 순서:
-1. 커밋·PR (ev-webservice-ng: compose 6개·`infra/alpha/README.md`, ev-platform-ng: `doc/alpha/00_alpha_init.md`).
-2. CloudShell(ev-webservice-ng, 병합 후 master):
+1. PR 병합 (2026-12-11 커밋·push 완료: ev-webservice-ng `02e80a61`+병합 `0d96fcaf`, ev-platform-ng `56bb7710`+병합 `6850e91a`).
+   - master 병합 때 compose 5개가 충돌함: master 가 12-07 에 DB 를 통합 testdb(`testdb_default`)로 바꿔서. master 쪽을 기준으로 MinIO 통합만 다시 적용함(앱 네트워크 `[default, testdb, alpha-s3]`).
+2. CloudShell(ev-webservice-ng, 병합 후 master): (2026-12-11 모두 완료)
    ```bash
    bash infra/alpha/install.sh compose alpha-s3
    bash infra/alpha/install.sh up alpha-s3          # 네트워크 alpha-s3 생성, alpha-minio healthy 확인
    for p in ev-web-app home cm15 partner opening; do bash infra/alpha/install.sh compose $p || break; done
    ```
-   - **compose 를 설치한 뒤 재배포 전까지** 서버 파일과 실행 중 컨테이너가 다름. 다음 배포 때 바뀌므로 설치 후 바로 재배포.
-3. 다섯 프로젝트 재배포(태그 push). **ev-web-app 을 먼저**(home·ev-web-app-ws 가 그 네트워크·DB 를 씀). 재배포하면 옛 `*-alpha-minio` 는 `--remove-orphans` 로 지워짐.
+   - **compose 를 설치한 뒤 재배포 전까지** 서버 파일과 실행 중 컨테이너가 다름. 지금 이 상태로 대기 중: 누가 어느 프로젝트를 배포하든 그 프로젝트는 공용 MinIO 로 바뀌고 자기 버킷이 비워짐.
+   - 대기 중에는 `alpha-minio` 를 내리지 말 것(내려 있으면 그 배포가 `s3-reset` 에서 실패).
+3. 다섯 프로젝트 재배포(태그 push) — **대기: 다른 작업과 묶여 있어 각 담당자가 배포할 때 반영.** **ev-web-app 을 먼저**(home·ev-web-app-ws 가 그 네트워크·DB 를 씀). 재배포하면 옛 `*-alpha-minio` 는 `--remove-orphans` 로 지워짐.
 4. 확인(5장) 후 ctx 와 02_spec 검증 결과 기록.
 
 ### 3-2. 그 밖에
@@ -50,13 +52,10 @@ MinIO 5개 → 공용 1개(`alpha-s3`) 통합을 ev-webservice-ng 에 구현하�
 3. 옛 ev-alpha 의 실제 컨테이너 목록 확보 → webhook-receiver 정리 → 중지 → 1주 관찰 → 백업 → 종료.
 
 ## 4. 변경된 파일 목록 / 아직 커밋 안 된 변경
-- ev-webservice-ng (브랜치 `alpha/infra-release`, 커밋 안 함)
-  - 신규 `ci/alpha-s3/alpha/compose.yml` (git add 안 함)
-  - 수정 `ci/{cm15,ev-web-app,home,partner,opening}/alpha/compose.yml`, `infra/alpha/README.md`
-  - 이 작업과 무관하게 원래 있던 미추적 파일: `ci/wiki/`, `tag-remove-unused-tags.bat` (건드리지 않음)
-- ev-platform-ng (브랜치 `alpha/infra-release`, 커밋 안 함)
-  - 수정 `doc/alpha/00_alpha_init.md`
-- ctx/2026/12/12-02_alpha-리소스점검-deprecated-인프라정리/*
+- ev-webservice-ng (`alpha/infra-release`, push 완료): 신규 `ci/alpha-s3/alpha/compose.yml`, 수정 `ci/{cm15,ev-web-app,home,partner,opening}/alpha/compose.yml`, `infra/alpha/README.md`
+  - 이 작업과 무관한 미추적 파일 `ci/wiki/`, `tag-remove-unused-tags.bat` 는 건드리지 않음
+- ev-platform-ng (`alpha/infra-release`, push 완료): 수정 `doc/alpha/00_alpha_init.md`
+- ctx/2026/12/12-02_alpha-리소스점검-deprecated-인프라정리/* (이 갱신분은 커밋 안 함)
 
 ## 5. 실행·검증 방법 (명령어)
 ```bash

@@ -8,8 +8,11 @@
 - [x] 메모리 대책 결정: MinIO 통합 [세션#1, 2026-12-02]
 - [x] MinIO 통합 계획 확정(버킷만 비우기, ci/alpha-s3) [세션#1, 2026-12-02]
 - [x] MinIO 통합 구현(ev-webservice-ng compose 5개 + 공용 MinIO compose, 문서) 및 로컬 시험 [세션#1, 2026-12-02]
-- [ ] MinIO 통합 커밋·PR (ev-webservice-ng, ev-platform-ng 문서)
-- [ ] 서버 반영: install.sh compose/up alpha-s3 → 5개 프로젝트 compose 설치 → 재배포 → 메모리 확인
+- [x] MinIO 통합 커밋·master 병합·push (ev-webservice-ng, ev-platform-ng 문서, `alpha/infra-release`) [세션#2, 2026-12-11]
+- [x] 서버: 공용 MinIO `alpha-minio` 기동 확인(healthy, 네트워크 alpha-s3, 버킷 5개) [세션#2, 2026-12-11]
+- [x] PR 병합, `install.sh compose/up alpha-s3`, 5개 프로젝트 compose 설치 [세션#2, 2026-12-11]
+- [ ] 5개 프로젝트 알파 재배포: 다른 작업과 묶여 있어 각 담당자가 배포할 때까지 대기
+- [ ] 재배포 후 옛 `*-alpha-minio` 제거·`s3-reset` Exited (0)·메모리 확인
 - [ ] t3.large CPU 크레딧 확인(CPUCreditBalance, CPUSurplusCreditsCharged)
 - [x] INTRA-GATEWAY 타깃 그룹 등록 인스턴스 확인: ev-loki-logsearch(i-02af6eb2b8dc99408) [세션#1, 2026-12-02]
 - [ ] 옛 ev-alpha, ev-loki-logsearch 의 실제 컨테이너 목록 확보

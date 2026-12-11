@@ -76,6 +76,11 @@
    - 공용 MinIO 를 멈춘 상태: `s3-reset` exit 1 → `up --wait` 종료코드 1(배포 실패로 드러남).
    - 공용 MinIO 하나의 idle 메모리 204MiB.
    - 5개 compose 모두 `docker compose config` 통과.
+4. (세션2, 2026-12-11 ev-alpha-ng) 공용 MinIO 기동 확인:
+   - `alpha-minio` Up (healthy), 네트워크 `alpha-s3`(bridge) 있음.
+   - `mc ls s3`: cm15·ev-web-app·home·opening·partner `-alpha-bucket` 5개(02:27:11 UTC 생성, 비어 있음).
+   - 옛 MinIO 5개(`cm15/ev-web-app/home/partner/opening-alpha-minio`)는 아직 실행 중 → 각 프로젝트 재배포 전이라 정상. 재배포하면 지워짐.
+5. (세션2, 2026-12-11) PR 병합, 5개 프로젝트 compose 서버 설치 완료(사용자). 알파 재배포는 다른 작업과 묶여 있어 각 담당자 배포 때 반영됨.
 
 ## 범위 밖 요구사항
 1. 알파 전용 logsearch(ev-alpha-ng, log.alpha.ng) 구조 변경.
