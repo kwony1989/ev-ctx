@@ -16,3 +16,9 @@
 - 사용자: LGU+기업070_2027년10월_청구서.pdf 파일을 보고 대략적인 통화료도 추정한 표를 함께 작성
 - 사용자: [결정] AWS 의 미국 번호 넘기기는 통화요금 때문에 방안이 아님. 교환기 설치형은 모든 서버를 AWS 클라우드에서 운영하는 방침상 방안이 아님. 둘 다 05 에서 제거
 - 사용자: AWS Connect 의 "지금 agent(LiveKit·Gemini)를 그대로 쓸 경로가 서울에서 확인되지 않았다." 근거는?
+- 사용자: ctx 폴더 커밋해주세요
+- 사용자: 한국AI통신의 개발문서 https://koreaaitel.com/docs/getting-started 를 참조해서 이 통신사를 통한 국내전화번호 PoC 를 진행
+- 사용자: [결정] ev-voice-agent 레포에는 poc/koreaaitel 브랜치에서 작업
+- 사용자: 한국AI통신 MCP 서버 확인 요청 (https://platform.koreaaitel.com/docs/mcp)
+- 사용자: 생성된 전화번호 07052767434. 받는 방식으로 SIP 등록이 현재 안 됨
+- 사용자: (/mcp 로 kat 인증 완료) SIP 등록이 안 되는 이유를 다시 찾고 MCP 연결 재확인

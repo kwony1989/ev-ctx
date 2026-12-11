@@ -8,7 +8,11 @@
 - [ ] 1833 수신 통화량 확보 → 추정표 갱신
 - [ ] 사업자 선정 (견적·핵심 질문 회신 후)
   - [보류: 세션1, 각 사 답변 대기]
-- [ ] 한국AI통신 7일 무료 체험으로 070 → livekit-sip PoC
+- [x] 한국AI통신 문서 확인, PoC 코드·절차서 작성 (poc/koreaaitel, doc/phone/koreaaitel.md) [세션#1, 2026-12-09]
+- [ ] 한국AI통신 가입·본인확인·070 발급·SIP 엔드포인트 (담당자)
+- [ ] SG 2건 추가, /sk-test/app/voice/phone-number 설정 (관리자)
+- [ ] voice-dash test 태그 배포, install.sh profile test, deploy.sh up test
+- [ ] 한국AI통신 070 → test livekit-sip 통화 확인
 - [ ] 센트릭스 시험 착신전환으로 원 발신번호 전달 확인
 - [ ] 센트릭스 외부 번호 착신전환 통화료 확인 (LGU+ 요금표)
 - [ ] ev-voice-agent 브랜치에서 SG·live.env·sip_admin 정책·상담원 연결 Tool 구현

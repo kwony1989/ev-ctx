@@ -20,12 +20,12 @@ LGU+ 가 클라우드 서버로 SIP 를 줄지는 불확실하다.
 선정 후 PoC: 국내 번호 → SIP → livekit-sip → agent, 착신전환 시 원 발신번호 전달 확인.
 
 ## 수정되는 프로젝트
-### [검토] ev-voice-agent, ev-voice-agent:(미정, 예: voice-agent/kr-sip)
-검토 단계라 코드 변경 없음. 선정 후 예상 변경: SG·`ci/stack/server/live.env` SIP 허용 대역, 착신 번호, `python/voice-dash/sip_admin.py` 발신번호 정책, 상담원 연결 Tool.
+### [수정] voice-dash, ev-voice-agent:poc/koreaaitel
+한국AI통신 070 PoC (test 프로파일). `sip_admin.py` trunk 에 한국 번호를 E.164·국내형 두 가지로 등록, `live.py` 비교 기준 맞춤, `ci/stack/server/test.env` SIP 허용 주소 34.47.65.45/32, 절차서 `doc/phone/koreaaitel.md`.
 
 ## 수정되는 AWS 인프라
 ### kube-infra
 없음
 
 ### 기타 AWS 리소스
-없음(검토 단계). 선정 후 SG `ev-voice-agent` 의 SIP·RTP 출발지 대역 변경 예정.
+PoC(관리자 CloudShell): SG `ev-voice-agent` 에 5070/udp ← 34.47.65.45/32, 10100-10199/udp ← 34.64.155.183/32 추가. Parameter Store `/sk-test/app/voice/phone-number` 를 070(E.164) 로.
