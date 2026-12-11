@@ -5,9 +5,13 @@
 - [x] 접속 충전기 목록 파라미터(connected_device_ids) 추가 [세션#1, 2026-12-11]
 - [x] wsserver.log Heartbeat 기반 접속 충전기 추출 스크립트 작성 [세션#1, 2026-12-11]
 - [ ] 운영 EC2 에서 추출 스크립트 실행 확인
+- [x] 동작별 대수에 TID 목록 표시 [세션#1, 2026-12-11]
+- [x] 접속목록 모드에서 이관명령(Accepted/RebootRequired) 후 재부팅 안 된 충전기는 reboot, Reset 성공이면 skip_migrated [세션#1, 2026-12-11]
+- [x] 추출 스크립트 -s 출력을 'TID','TID',... 로 변경 [세션#1, 2026-12-11]
+- [x] TID 목록·skip_migrated 판정·추출 스크립트 변경분 커밋 (24659524) [세션#1, 2026-12-11]
 - [x] RebootRequired 응답 충전기 Reset Hard 재등록(reboot) 추가 [세션#1, 2026-12-11]
 - [x] v3.0.21 도 업데이트 없이 이관하도록 SQL 변경 [세션#1, 2026-12-11]
-- [ ] python boot.py 도 v3.0.21 을 이관대상으로 맞출지 결정 (지금은 LATEST 와 같을 때만 ServerURL 명령 등록 → v3.0.21 부팅 시 건너뜀)
+- [x] python boot.py 는 그대로 둔다 (v3.0.21 은 SQL 로만 이관) [세션#1, 2026-12-11]
 - [x] reboot / v3.0.21 변경분 커밋 (접속 충전기 목록 포함, e53eff1c) [세션#1, 2026-12-11]
 - [ ] python 서버의 RebootRequired → Reset 자동등록이 왜 동작하지 않았는지 확인 (EE000531, command_idx 925061)
 - [x] ev-platform-ng 작업 브랜치 생성 (master 기준, devops/ev-ocpp-server-charge-pro-migration) 및 커밋 [세션#1, 2026-12-11]
