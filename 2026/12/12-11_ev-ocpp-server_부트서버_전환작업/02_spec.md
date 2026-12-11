@@ -13,7 +13,7 @@
    - 목록에는 있는데 대상이 아닌 충전기(모델이 다르거나, 폐기됐거나, 이관 제외)는 §1 에서 따로 보여준다
 4. 충전중 제외: 어떤 커넥터든 status_charge_idx 가 있거나 charge_status 가 -1/-2 이면 제외
 5. UpdateFirmware/ChangeConfiguration/Reset 명령이 Waiting/Processing 이면 제외
-6. ServerURL(ev-csms) 변경명령이 Success 인 적이 있으면 이관완료로 보고 제외
+6. ServerURL(ev-csms) 변경명령이 Success 인 적이 있거나, RebootRequired 응답 후 부팅보고가 있으면 이관완료로 보고 제외
 7. §2 등록 직전에 충전중 여부와 처리중 명령을 다시 확인한다
 
 ### 검증
@@ -35,14 +35,20 @@
 ### 구현내역
 1. 버전 해석: 숫자 3자리 '156' → {1,5,6}, 'v3.0.22' → {3,0,22}. 해석할 수 없으면 건너뛴다
 2. 버전 < 1.5.7 → UpdateFirmware(19), location v1.5.7, target_firmware_version '157'
-3. 1.5.7 <= 버전 < 최신(v3.0.22) → UpdateFirmware(19), location charge_pro/ethernet/v3.0.22, target 'v3.0.22'
-4. 버전 = 최신 → ChangeConfiguration(3) {"key":"ServerURL","value":"ev-csms.ng.starkoff.io"}
-5. data_request 형식은 boot.py 와 같다. 그래서 이후 부팅보고 때 중복 등록되지 않는다. command_master_idx = 0
-6. batch_limit(기본 100) 으로 한 번에 등록할 대수를 제한한다. 순서는 migrate → update_to_latest → update_to_157
+3. 1.5.7 <= 버전 < v3.0.21 → UpdateFirmware(19), location charge_pro/ethernet/v3.0.22, target 'v3.0.22'
+4. v3.0.21 <= 버전 <= 최신(v3.0.22) → ChangeConfiguration(3) {"key":"ServerURL","value":"ev-csms.ng.starkoff.io"}
+   - v3.0.21 은 v3.0.22 와 거의 같아 업데이트하지 않는다 (§0 migratable_version)
+5. 마지막 ServerURL 명령이 RebootRequired 로 응답됨: python 서버는 이를 command_status -3(RejectedOnDevice) 으로 기록한다
+   - 그 뒤 부팅보고(table_ocpp_boot.boot_time > 명령 전달시각)가 있으면 이관된 것으로 본다 → skip_migrated
+   - Reset(14) 이 Success(2) 로 끝났는데 아직 부팅보고가 없으면 기다린다 → skip_reset_sent
+   - 그 외(Reset 이 없거나 실패/만료) → Reset {"type":"Hard"} 재등록 (reboot). 충전중이거나 처리중인 명령이 있으면 하지 않는다
+6. data_request 형식은 boot.py 와 같다. 그래서 이후 부팅보고 때 중복 등록되지 않는다. command_master_idx = 0
+7. batch_limit(기본 100) 으로 한 번에 등록할 대수를 제한한다. 순서는 reboot → migrate → update_to_latest → update_to_157
 
 ### 검증
-1. beta 에서 §0~§2 를 실행하고 ROLLBACK 해서 RETURNING 결과를 확인
-2. 상용에서 소수(batch_limit 축소)로 COMMIT 한 뒤 §3 으로 명령 상태 추적: Processing → Success, 부팅 후 다음 단계 명령이 자동 등록되는지 확인
+1. docker postgres:16 에 최소 스키마를 만들어 전체 파일 실행: reboot/skip_migrated/skip_reset_sent/migrate/update_to_157/update_to_latest/skip_charging 판정과 등록 결과 확인 [세션#1 확인]
+2. beta 에서 §0~§2 를 실행하고 ROLLBACK 해서 RETURNING 결과를 확인
+3. 상용에서 소수(batch_limit 축소)로 COMMIT 한 뒤 §3 으로 명령 상태 추적: Processing → Success, 부팅 후 다음 단계 명령이 자동 등록되는지 확인
 
 ## 범위 밖 요구사항
 1. python 서버 코드 변경 (python-boot-server-for-legacy-chargers 브랜치에서 진행 중)
